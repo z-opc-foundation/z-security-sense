@@ -1,4 +1,4 @@
-# z-sense
+# z-security-sense
 
 > **敏感识别与分类分级引擎** —— 规则目录 + 可插拔识别器 + 命中定位 + 分类 × 分级。
 > 边界一句话：**只回答「哪里是敏感的、多敏感」，不改内容、不决定脱不脱敏。**
@@ -12,11 +12,11 @@
 | 项 | 值 |
 |---|---|
 | 层 | L3 能力仓（可被 Maven Central 口径消费；**本轮不发制品**） |
-| 坐标 | `io.github.yuku123:z-sense`，版本 `1.0.0` |
+| 坐标 | `io.github.yuku123:z-security-sense`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.2`（Java 17 / Spring Boot 3.3.13 火车） |
-| 包名 | `com.zifang.z.sense.core.*`（groupId 与包名 namespace 解耦，照 z-cognition 先例） |
+| 包名 | `com.zifang.z.security.sense.core.*`（groupId 与包名 namespace 解耦，照 z-cognition 先例） |
 | 端口 | 8094 |
-| 模块 | `z-sense-core`（领域模型 + 领域服务 + SPI）· `z-sense-web`（数据源 + health + AutoConfiguration） |
+| 模块 | `z-security-sense-core`（领域模型 + 领域服务 + SPI）· `z-security-sense-web`（数据源 + health + AutoConfiguration） |
 
 ## 🎯 能力清单
 
@@ -79,36 +79,36 @@
 ## 🏗️ 项目结构
 
 ```
-z-sense/
+z-security-sense/
 ├── pom.xml
-├── z-sense-core/
-│   └── src/main/java/com/zifang/z/sense/core/
+├── z-security-sense-core/
+│   └── src/main/java/com/zifang/z/security/sense/core/
 │       ├── domain/      SenseRule · SenseResult · SensitiveHit · SensitiveCategory · SensitiveLevel
 │       ├── spi/         SensitiveDetector（可插拔识别器）
 │       ├── service/     SenseService（门面）· RuleSensitiveDetector（规则实现）
 │       └── support/     BuiltinRules（9 条内置规则 + 校验器 + 白黑名单）
-├── z-sense-starter/          ← M2 #23 拆出：宿主嵌入用（无 web / 健康检查 / 数据源包袱）
+├── z-security-sense-starter/          ← M2 #23 拆出：宿主嵌入用（无 web / 健康检查 / 数据源包袱）
 │   └── src/main/
-│       ├── java/com/zifang/z/sense/starter/config/
+│       ├── java/com/zifang/z/security/sense/starter/config/
 │       │                  SenseStarterAutoConfiguration（只装配引擎）
 │       └── resources/META-INF/spring/
 │                          org.springframework.boot.autoconfigure.AutoConfiguration.imports
-└── z-sense-web/              ← 管控面部署（传递依赖 starter）
-    └── src/main/java/com/zifang/z/sense/web/
+└── z-security-sense-web/              ← 管控面部署（传递依赖 starter）
+    └── src/main/java/com/zifang/z/security/sense/web/
         ├── config/      SenseAutoConfiguration（数据源 + 健康检查）· SenseModuleDataSource · SenseHealthIndicator
         └── api/         SenseController（/z-team/api/sense/detect）· SenseHealthController
 ```
 
 > **starter 与 web 的分工（M2 #23）**：早先引擎装配长在 web 里 ⇒ 宿主要嵌入识别能力就得连
 > `spring-boot-starter-web`、健康检查、`z-boot-datasource-starter`（druid + mybatis + mysql 驱动）一起拖进来。
-> 拆分后：**只想嵌入引擎 ⇒ 依赖 `z-sense-starter`（轻）；要跑管控面 ⇒ 依赖 `z-sense-web`（传递带 starter）**。
+> 拆分后：**只想嵌入引擎 ⇒ 依赖 `z-security-sense-starter`（轻）；要跑管控面 ⇒ 依赖 `z-security-sense-web`（传递带 starter）**。
 
 ## 🧪 测试
 
 ```bash
 # ⚠ 必须用 JDK 17（本机默认 JDK 23 会让 Groovy 读不懂 class major 67 ⇒ 假红）
 export JAVA_HOME=/Users/zifang/Library/Java/JavaVirtualMachines/corretto-17.0.19/Contents/Home
-bash ../../.workbuddy/run-all-tests.sh z-sense     # 全 reactor（core + starter + web）
+bash ../../.workbuddy/run-all-tests.sh z-security-sense     # 全 reactor（core + starter + web）
 ```
 
 > **CI**：push / PR 自动跑 GitHub Actions（`.github/workflows/ci.yml`：JDK 17 + `mvn -B -ntp verify`）。
@@ -125,7 +125,7 @@ bash ../../.workbuddy/run-all-tests.sh z-sense     # 全 reactor（core + starte
 
 ```
 z-security（编排）
-   ├─▶ z-sense      detect(text) → SenseResult（命中列表 + 分级）   ← 本仓
+   ├─▶ z-security-sense      detect(text) → SenseResult（命中列表 + 分级）   ← 本仓
    ├─▶ z-mask       按命中位置遮蔽
    ├─▶ z-watermark  打溯源水印
    └─▶ z-audit      留痕（哈希链）
@@ -140,7 +140,7 @@ z-security（编排）
 - [`_doc/001_arch/`](_doc/001_arch/) — 架构与口径：
   - [`00-overview.md`](_doc/001_arch/00-overview.md) — 总体设计（模块与依赖方向、形状+语义双闸、类别×分级正交、弱规则收紧、重叠消解、门面不抛异常、M1 边界）。
 - [`_doc/002_deploy/`](_doc/002_deploy/) — 部署与运行：
-  - [`00-deploy.md`](_doc/002_deploy/00-deploy.md) — 端口 8094、`Z_SENSE_*` 环境变量、`z.base.db.sense.*` 键名模式、建表口径（本仓无 DDL）、构建验证与「起进程」当前状态。
+  - [`00-deploy.md`](_doc/002_deploy/00-deploy.md) — 端口 8094、`Z_SECURITY_SENSE_*` 环境变量、`z.base.db.security-sense.*` 键名模式、建表口径（本仓无 DDL）、构建验证与「起进程」当前状态。
 - [`_doc/005_testing/`](_doc/005_testing/) — 验收复跑：
   - [`001_验收复跑.md`](_doc/005_testing/001_验收复跑.md) — 五仓复跑命令、实测读数、已知边界与生产执行清单。
 
@@ -202,7 +202,7 @@ z-security（编排）
 | [z-schedule](https://github.com/z-opc-foundation/z-schedule) | 分布式任务调度中枢（对标 XXL-Job）——选主 + 时间环排期，starter 嵌入宿主 |
 | [z-script](https://github.com/z-opc-foundation/z-script) | 多 DSL 脚本平台 + Mock 平台——沙箱执行/版本灰度/可注册 MCP Tool，starter 内嵌 |
 | [z-security](https://github.com/z-opc-foundation/z-security) | 数据安全域编排层——场景→策略→识别→脱敏→水印→审计 四段流水线编排 |
-| [z-sense](https://github.com/z-opc-foundation/z-sense) | 敏感识别与分类分级引擎——数据安全线底座（规则目录 + 可插拔识别器 + 分类分级） **（本仓）** |
+| [z-security-sense](https://github.com/z-opc-foundation/z-security-sense) | 敏感识别与分类分级引擎——数据安全线底座（规则目录 + 可插拔识别器 + 分类分级） **（本仓）** |
 | [z-skill](https://github.com/z-opc-foundation/z-skill) | Skill 平台聚合器——归一化各家 Skill 形状，再按各家 API 形状发回 |
 | [z-surl](https://github.com/z-opc-foundation/z-surl) | 短网址服务——短码生成/解析/命中统计，starter 一行集成 |
 | [z-task](https://github.com/z-opc-foundation/z-task) | 任务协作平台——项目空间/看板/任务卡片（看板范式，对标 Trello·Teambition） |

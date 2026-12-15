@@ -20,14 +20,14 @@
     </parent>
 
     <groupId>io.github.yuku123</groupId>
-    <artifactId>z-sense</artifactId>
+    <artifactId>z-security-sense</artifactId>
     <version>${revision}</version>
     <packaging>pom</packaging>
 
     <name>敏感识别与分类分级引擎 :: root</name>
     <description>敏感数据识别引擎：规则目录 + 可插拔识别器 + 命中定位 + 分类分级（通用能力底座，全族依赖它）</description>
 
-    <url>https://github.com/z-opc-foundation/z-sense</url>
+    <url>https://github.com/z-opc-foundation/z-security-sense</url>
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
@@ -49,17 +49,17 @@
         </developer>
     </developers>
     <scm>
-        <connection>scm:git:https://github.com/z-opc-foundation/z-sense.git</connection>
-        <developerConnection>scm:git:git@github.com:z-opc-foundation/z-sense.git</developerConnection>
-        <url>https://github.com/z-opc-foundation/z-sense</url>
+        <connection>scm:git:https://github.com/z-opc-foundation/z-security-sense.git</connection>
+        <developerConnection>scm:git:git@github.com:z-opc-foundation/z-security-sense.git</developerConnection>
+        <url>https://github.com/z-opc-foundation/z-security-sense</url>
         <tag>HEAD</tag>
     </scm>
 
     <modules>
-        <module>z-sense-core</module>
+        <module>z-security-sense-core</module>
         <!-- starter = 引擎装配（宿主嵌入用，无 web / 健康检查 / 数据源包袱）；web = 管控面部署。 -->
-        <module>z-sense-starter</module>
-        <module>z-sense-web</module>
+        <module>z-security-sense-starter</module>
+        <module>z-security-sense-web</module>
     </modules>
 
     <properties>
@@ -86,22 +86,22 @@
             <!-- 自家 reactor 坐标钉本仓版本（写 ${revision}）。 -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-sense</artifactId>
+                <artifactId>z-security-sense</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-sense-core</artifactId>
+                <artifactId>z-security-sense-core</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-sense-starter</artifactId>
+                <artifactId>z-security-sense-starter</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-sense-web</artifactId>
+                <artifactId>z-security-sense-web</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>

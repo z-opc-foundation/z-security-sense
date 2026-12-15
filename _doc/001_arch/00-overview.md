@@ -3,7 +3,7 @@
 ## 1. 这仓解决什么问题
 
 业务文本进来，需要知道**哪一段是敏感的、有多敏感**——这是安全线一切动作的前置判定。
-z-sense 只回答这两个问题，**不改写内容、不决定遮不遮、不拦不拦**：
+z-security-sense 只回答这两个问题，**不改写内容、不决定遮不遮、不拦不拦**：
 
 ```
 text ──▶ SenseService.detect(text) ──▶ SenseResult { hits:[{ruleId, category, level, start, end, fragment}], maxLevel }
@@ -13,41 +13,41 @@ text ──▶ SenseService.detect(text) ──▶ SenseResult { hits:[{ruleId, 
 
 | 组件 | 管什么 | 不管什么 |
 |---|---|---|
-| **z-sense** | 规则目录、识别器 SPI、命中定位、分类 × 分级、重叠消解 | 改写文本、脱敏算法、密钥、拦截决策、留痕 |
-| z-mask | 按 z-sense 的命中位置遮蔽 | 识别 |
+| **z-security-sense** | 规则目录、识别器 SPI、命中定位、分类 × 分级、重叠消解 | 改写文本、脱敏算法、密钥、拦截决策、留痕 |
+| z-mask | 按 z-security-sense 的命中位置遮蔽 | 识别 |
 | z-security | 编排（要不要拦、走哪条策略） | 识别与遮蔽的实现 |
 
 ## 2. 模块与依赖方向
 
 ```
-z-sense/
-├── z-sense-core/                 纯 Java 领域层，可脱离 Spring 单测
-│   └── src/main/java/com/zifang/z/sense/core/
+z-security-sense/
+├── z-security-sense-core/                 纯 Java 领域层，可脱离 Spring 单测
+│   └── src/main/java/com/zifang/z/security/sense/core/
 │       ├── domain/    SenseRule · SenseResult · SensitiveHit · SensitiveCategory · SensitiveLevel
 │       ├── spi/       SensitiveDetector（唯一对外扩展点）
 │       ├── service/   SenseService（门面）· RuleSensitiveDetector（规则实现）
 │       └── support/   BuiltinRules（内置规则 + 校验器 + 白/黑名单）
-├── z-sense-starter/              引擎装配（M2 #23 拆出）：宿主嵌入用，无 web / health / 数据源
+├── z-security-sense-starter/              引擎装配（M2 #23 拆出）：宿主嵌入用，无 web / health / 数据源
 │   └── src/main/
-│       ├── java/com/zifang/z/sense/starter/config/
+│       ├── java/com/zifang/z/security/sense/starter/config/
 │       │                  SenseStarterAutoConfiguration（只装配 SenseService）
 │       └── resources/META-INF/spring/
 │                          org.springframework.boot.autoconfigure.AutoConfiguration.imports
-└── z-sense-web/                  运行壳：数据源 + health + HTTP 面（依赖 starter）
-    └── src/main/java/com/zifang/z/sense/web/
+└── z-security-sense-web/                  运行壳：数据源 + health + HTTP 面（依赖 starter）
+    └── src/main/java/com/zifang/z/security/sense/web/
         ├── config/    SenseAutoConfiguration（数据源 + health）· SenseModuleDataSource · SenseHealthIndicator
         └── api/       SenseController（/z-team/api/sense/detect）· SenseHealthController（/api/sense/health）
 ```
 
 四条硬约束：
 
-1. `z-sense-core` **不依赖任何同族仓**，也不依赖 Spring —— 底座方向：z-mask 依赖本仓，反向不依赖；
+1. `z-security-sense-core` **不依赖任何同族仓**，也不依赖 Spring —— 底座方向：z-mask 依赖本仓，反向不依赖；
 2. 对外扩展只走 `spi/SensitiveDetector` 一个口子 —— 换识别实现（如 NER 模型）不需要改门面；
-3. `z-sense-web` 只做装配与暴露，**不放业务逻辑** —— 保证 core 的单测就是全量口径证明；
-4. **引擎装配只有一处**（在 starter）：`z-sense-web` 不重复定义 `SenseService`，
+3. `z-security-sense-web` 只做装配与暴露，**不放业务逻辑** —— 保证 core 的单测就是全量口径证明；
+4. **引擎装配只有一处**（在 starter）：`z-security-sense-web` 不重复定义 `SenseService`，
    靠依赖 starter 拿到它 —— 重复定义会靠 `@ConditionalOnMissingBean` 侥幸让位，但读代码的人会以为有两处真装配。
 
-包名 `com.zifang.z.sense.*` 与 Maven groupId `io.github.yuku123` 刻意解耦（照 z-cognition 先例）。
+包名 `com.zifang.z.security.sense.*` 与 Maven groupId `io.github.yuku123` 刻意解耦（照 z-cognition 先例）。
 
 ## 3. 关键口径
 
@@ -99,7 +99,7 @@ z-sense/
 | 事项 | 状态 | 说明 |
 |---|---|---|
 | 规则集来源 | 代码内置 | `BuiltinRules`，**不读库**；规则表持久化与热更是 M2 |
-| 版本 | 不发制品 | 坐标 `io.github.yuku123:z-sense:1.0.0`，parent `z-boot-parent:1.2.0`（Java 17 / SB 3.3.13 火车） |
+| 版本 | 不发制品 | 坐标 `io.github.yuku123:z-security-sense:1.0.0`，parent `z-boot-parent:1.2.0`（Java 17 / SB 3.3.13 火车） |
 | DDL | 本仓无 | 本仓不建表；编排侧建表见 z-security `_doc/002_deploy/init.sql` |
 
 ## 5. 相关文档
