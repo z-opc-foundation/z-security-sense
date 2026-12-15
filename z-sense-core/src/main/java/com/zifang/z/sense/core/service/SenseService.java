@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <p><b>为什么有门面而不是直接用 {@link RuleSensitiveDetector}</b>：识别能力会被换实现
  * （规则引擎 → DLP 引擎 → 模型引擎）。门面把「用哪个实现」这件事收在一处，
- * 消费方（z-biz-security、z-mask）只依赖门面 ⇒ 换实现不动消费方。
+ * 消费方（z-security、z-mask）只依赖门面 ⇒ 换实现不动消费方。
  *
  * <p><b>线程安全</b>：门面持有不可变规则列表与不可变 detector 实例，
  * {@link #detect(String)} 无状态 ⇒ 可安全并发调用。
