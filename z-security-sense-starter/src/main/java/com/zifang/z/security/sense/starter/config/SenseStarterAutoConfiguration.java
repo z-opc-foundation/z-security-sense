@@ -2,7 +2,6 @@ package com.zifang.z.security.sense.starter.config;
 
 import com.zifang.z.security.sense.core.service.SenseService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 
@@ -27,7 +26,6 @@ import org.springframework.context.annotation.Bean;
  * @author zifang
  */
 @AutoConfiguration
-@AutoConfigureAfter(name = "com.zifang.z.security.starter.config.SecurityStarterAutoConfiguration")
 public class SenseStarterAutoConfiguration {
 
     /**
