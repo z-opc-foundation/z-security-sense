@@ -24,7 +24,7 @@ import java.util.Map;
  * <p><b>路由前缀</b>：{@code /z-team/api/sense/**}。
  *
  * <p><b>返回的是命中明细**（位置 / 类别 / 分级），**不返回原文** ——
- * 识别端点只回答「哪里敏感」，脱敏是 z-mask 的活。
+ * 识别端点只回答「哪里敏感」，脱敏是 z-security-mask 的活。
  *
  * @author zifang
  */

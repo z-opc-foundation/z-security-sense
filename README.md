@@ -3,7 +3,7 @@
 > **敏感识别与分类分级引擎** —— 规则目录 + 可插拔识别器 + 命中定位 + 分类 × 分级。
 > 边界一句话：**只回答「哪里是敏感的、多敏感」，不改内容、不决定脱不脱敏。**
 
-安全线四层能力栈的**底座**（全族依赖它）。同族：`z-mask`（脱敏）· `z-security-watermark`（水印）· `z-audit`（审计）· `z-security`（编排）。
+安全线四层能力栈的**底座**（全族依赖它）。同族：`z-security-mask`（脱敏）· `z-security-watermark`（水印）· `z-security-audit`（审计）· `z-security`（编排）。
 
 立项文档：lead `002_项目需求/001_特性需求/015_z-security_数据安全线`。
 
@@ -70,7 +70,7 @@
 
 ### 命中必带位置 ⇒ 识别一次、脱敏一次
 
-`SensitiveHit` 带 `[start, end)` ⇒ 下游 z-mask **按位置替换**而不是重扫 ⇒ 口径确定、结果幂等。
+`SensitiveHit` 带 `[start, end)` ⇒ 下游 z-security-mask **按位置替换**而不是重扫 ⇒ 口径确定、结果幂等。
 
 ### 重叠消解
 
@@ -126,12 +126,12 @@ bash ../../.workbuddy/run-all-tests.sh z-security-sense     # 全 reactor（core
 ```
 z-security（编排）
    ├─▶ z-security-sense      detect(text) → SenseResult（命中列表 + 分级）   ← 本仓
-   ├─▶ z-mask       按命中位置遮蔽
+   ├─▶ z-security-mask       按命中位置遮蔽
    ├─▶ z-security-watermark  打溯源水印
-   └─▶ z-audit      留痕（哈希链）
+   └─▶ z-security-audit      留痕（哈希链）
 ```
 
-**本仓不依赖其它三仓**（底座方向：z-mask 依赖本仓，反向不依赖）。
+**本仓不依赖其它三仓**（底座方向：z-security-mask 依赖本仓，反向不依赖）。
 
 ## 文档目录
 
@@ -156,7 +156,7 @@ z-security（编排）
 | [z-agent](https://github.com/z-opc-foundation/z-agent) | 云端 Agent 平台的库与 starter——ReAct/Plan 实现 + 注册中心 + REST 网关 + 只读控制面 |
 | [z-agent-kernel](https://github.com/z-opc-foundation/z-agent-kernel) | Agent 框架基座——消息/工具/记忆/provider/会话 SPI + 轻量默认实现（纯 POJO 无 Spring） |
 | [z-asset](https://github.com/z-opc-foundation/z-asset) | 企业资产台账——实物设备全生命周期 + 域名/证书/许可到期提醒 |
-| [z-audit](https://github.com/z-opc-foundation/z-audit) | 审计与合规留痕——事件模型 + 哈希链 + 事件出口 SPI + 留存期策略 |
+| [z-security-audit](https://github.com/z-opc-foundation/z-security-audit) | 审计与合规留痕——事件模型 + 哈希链 + 事件出口 SPI + 留存期策略 |
 | [z-biz](https://github.com/z-opc-foundation/z-biz) | 商务外壳域——客户/合同/票据/对账四聚合 |
 | [z-biz-erp](https://github.com/z-opc-foundation/z-biz-erp) | 进销存 ERP——商品/客商/采购/销售/库存流水/应收应付核销（z-biz 业务线） |
 | [z-security](https://github.com/z-opc-foundation/z-security) | 业务数据安全防护入口——场景化策略注册 + 安全线四段流水线对外编排 |
@@ -182,7 +182,7 @@ z-security（编排）
 | [z-llm-agent](https://github.com/z-opc-foundation/z-llm-agent) | CLI Agent 服务化——把本机 CLI agent（CC/Hermes/Qoder 等）暴露成 OpenAI 兼容对话 API |
 | [z-llm-gateway](https://github.com/z-opc-foundation/z-llm-gateway) | LLM 网关——OpenAI/Anthropic 双协议面 + 多 vendor 凭据池、限流与 token 记账 |
 | [z-llm-msghub](https://github.com/z-opc-foundation/z-llm-msghub) | msgHub 中心消息路由——WebSocket 中心枢纽 + Agent 侧客户端 SDK |
-| [z-mask](https://github.com/z-opc-foundation/z-mask) | 脱敏与遮蔽引擎——按敏感命中位置遮蔽，策略即数据 |
+| [z-security-mask](https://github.com/z-opc-foundation/z-security-mask) | 脱敏与遮蔽引擎——按敏感命中位置遮蔽，策略即数据 |
 | [z-mcp](https://github.com/z-opc-foundation/z-mcp) | MCP 服务端 + 上游聚合网关——Java 8 手写协议层，Spring Boot 自动装配 |
 | [z-meta](https://github.com/z-opc-foundation/z-meta) | 元数据管理平台——租户/应用/接口清单登记 + @BizModel 业务模型采集 |
 | [z-mill](https://github.com/z-opc-foundation/z-mill) | 资料磨坊——全格式文档转 Markdown/JSON/纯文本/HTML（对标 MinerU） |

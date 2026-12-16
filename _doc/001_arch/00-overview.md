@@ -14,7 +14,7 @@ text ──▶ SenseService.detect(text) ──▶ SenseResult { hits:[{ruleId, 
 | 组件 | 管什么 | 不管什么 |
 |---|---|---|
 | **z-security-sense** | 规则目录、识别器 SPI、命中定位、分类 × 分级、重叠消解 | 改写文本、脱敏算法、密钥、拦截决策、留痕 |
-| z-mask | 按 z-security-sense 的命中位置遮蔽 | 识别 |
+| z-security-mask | 按 z-security-sense 的命中位置遮蔽 | 识别 |
 | z-security | 编排（要不要拦、走哪条策略） | 识别与遮蔽的实现 |
 
 ## 2. 模块与依赖方向
@@ -41,7 +41,7 @@ z-security-sense/
 
 四条硬约束：
 
-1. `z-security-sense-core` **不依赖任何同族仓**，也不依赖 Spring —— 底座方向：z-mask 依赖本仓，反向不依赖；
+1. `z-security-sense-core` **不依赖任何同族仓**，也不依赖 Spring —— 底座方向：z-security-mask 依赖本仓，反向不依赖；
 2. 对外扩展只走 `spi/SensitiveDetector` 一个口子 —— 换识别实现（如 NER 模型）不需要改门面；
 3. `z-security-sense-web` 只做装配与暴露，**不放业务逻辑** —— 保证 core 的单测就是全量口径证明；
 4. **引擎装配只有一处**（在 starter）：`z-security-sense-web` 不重复定义 `SenseService`，
@@ -87,7 +87,7 @@ z-security-sense/
 
 同一位置被多条规则命中 ⇒ 留**级别更高者**；同级 ⇒ 留**先注册者**。
 消解发生在 `SenseResult#addHit` 内，保证结果幂等稳定。
-⚠ 下游 z-mask 对传入命中的再消解必须用**同一算法**，否则位置会对不上导致错位遮蔽。
+⚠ 下游 z-security-mask 对传入命中的再消解必须用**同一算法**，否则位置会对不上导致错位遮蔽。
 
 ### 3.6 门面不抛异常
 
